@@ -1,11 +1,12 @@
-from fastapi import FastAPI, Depends, HTTPException, Query,status
+from fastapi import FastAPI, Depends, HTTPException, Query, Request, status
 from fastapi.encoders import jsonable_encoder
+from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
 from database import engine, Base, SessionLocal
 from schema import *
-from models import User, Academics
+from models import User, Academics, Employee, TeacherAcademics
 from fastapi.middleware.cors import CORSMiddleware
 from filters.CommanFilters import *
 
@@ -283,6 +284,156 @@ def add_employee(new_employee: TeacherDetails, db: Session = Depends(get_db)):
             "employee_id": new_emp.id,
             "academics_id": new_academics.id,
         }
+    except Exception as error:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=str(error),
+        )
+
+
+@app.put("/employees/{employee_id}")
+async def update_employee(
+    employee_id: int,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    try:
+        employee = db.scalars(
+            select(Employee).where(Employee.id == employee_id)
+        ).first()
+        if not employee:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Employee not found",
+            )
+
+        payload = await request.json()
+        if not isinstance(payload, dict):
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Employee update payload must be a JSON object",
+            )
+
+        department = str(
+            payload.get("department", employee.department)
+        ).strip().lower()
+        update_schema = (
+            TeacherDetails if department == "teaching" else EmployeeDetails
+        )
+        try:
+            updated_employee = update_schema.model_validate(payload)
+        except ValidationError as error:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=jsonable_encoder(error.errors()),
+            )
+
+        employee_data = updated_employee.model_dump(exclude_unset=True)
+        employee_fields = {
+            key: value
+            for key, value in employee_data.items()
+            if hasattr(Employee, key)
+        }
+        for field, value in employee_fields.items():
+            setattr(employee, field, value)
+
+        academic_fields = ("class_name", "division", "subjects", "batch")
+        if department == "teaching":
+            academic_updates = {
+                field: getattr(updated_employee, field)
+                for field in academic_fields
+            }
+            if employee.academics is None:
+                employee.academics = TeacherAcademics(
+                    employee_id=employee.id,
+                    **academic_updates,
+                )
+            else:
+                for field, value in academic_updates.items():
+                    setattr(employee.academics, field, value)
+        else:
+            employee.academics = None
+
+        db.commit()
+        db.refresh(employee)
+        return {
+            "message": "Employee updated successfully",
+            "status": status.HTTP_200_OK,
+            "employee_id": employee.id,
+        }
+    except HTTPException:
+        db.rollback()
+        raise
+    except Exception as error:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=str(error),
+        )
+
+
+@app.put("/students/{student_id}")
+def update_student(student_id: int, updated_student: StudentDetails, db: Session = Depends(get_db)):
+    try:
+        student = db.scalars(select(User).where(User.id == student_id)).first()
+        if not student:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Student not found",
+            )
+
+        student_fields = {
+            key: value
+            for key, value in updated_student.model_dump(exclude_unset=True).items()
+            if hasattr(User, key)
+        }
+        for key, value in student_fields.items():
+            setattr(student, key, value)
+
+        academic_fields = (
+            "class_name",
+            "division",
+            "subjects",
+            "batch",
+        )
+        academic_updates = updated_student.model_dump(
+            include=set(academic_fields),
+            exclude_unset=True,
+        )
+        if academic_updates:
+            academics = student.academics
+            if academics is None:
+                missing_academic_fields = set(academic_fields) - set(academic_updates)
+                if missing_academic_fields:
+                    raise HTTPException(
+                        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                        detail={
+                            "message": "Complete academic details are required to create a missing academic record",
+                            "fields": sorted(missing_academic_fields),
+                        },
+                    )
+                academics = Academics(
+                    user_id=student.id,
+                    class_name=academic_updates["class_name"],
+                    division=academic_updates["division"],
+                    subjects=academic_updates["subjects"],
+                    batch=academic_updates["batch"],
+                )
+                db.add(academics)
+            for key, value in academic_updates.items():
+                setattr(academics, key, value)
+
+        db.commit()
+        db.refresh(student)
+        return {
+            "message": "Student updated successfully",
+            "status": status.HTTP_200_OK,
+            "student_id": student.id,
+        }
+    except HTTPException:
+        db.rollback()
+        raise
     except Exception as error:
         db.rollback()
         raise HTTPException(
