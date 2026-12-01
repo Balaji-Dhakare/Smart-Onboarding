@@ -45,55 +45,68 @@
                   <h1 id="profileHeading">Student Profile</h1>
                   <p class="profile-description">Personal and academic information</p>
                 </div>
-                <span class="read-only-label"><i class="bi bi-lock-fill"></i> View only</span>
+                <div class="profile-actions">
+                  <button class="profile-action-button" id="editProfileButton" type="button" disabled>
+                    <i class="bi bi-pencil-square" aria-hidden="true"></i> Edit
+                  </button>
+                  <div class="profile-edit-actions" id="profileEditActions" hidden>
+                    <button class="profile-action-button is-save" id="saveProfileButton" type="submit" form="studentEditForm">Save</button>
+                    <button class="profile-action-button is-cancel" id="cancelEditButton" type="button">Cancel</button>
+                  </div>
+                </div>
               </div>
 
               <div class="profile-message" id="profileMessage" role="status" aria-live="polite">Loading student profile...</div>
 
-              <div class="profile-page-content">
-                <section aria-labelledby="personalHeading">
-                  <div class="profile-section-heading">
-                    <span class="profile-heading-icon"><i class="bi bi-person-vcard"></i></span>
-                    <div><h2 id="personalHeading">Personal information</h2><p>Contact and personal details</p></div>
-                  </div>
-                  <dl class="profile-details">
-                    <div class="detail-row"><dt>First name</dt><dd id="firstName">—</dd></div>
-                    <div class="detail-row"><dt>Middle name</dt><dd id="middleName">—</dd></div>
-                    <div class="detail-row"><dt>Last name</dt><dd id="lastName">—</dd></div>
-                    <div class="detail-row"><dt>Email</dt><dd id="email">—</dd></div>
-                    <div class="detail-row"><dt>Phone</dt><dd id="phone">—</dd></div>
-                    <div class="detail-row"><dt>Guardian phone</dt><dd id="guardianPhone">—</dd></div>
-                    <div class="detail-row"><dt>Gender</dt><dd id="gender">—</dd></div>
-                    <div class="detail-row"><dt>Date of birth</dt><dd id="dob">—</dd></div>
-                    <div class="detail-row"><dt>Address</dt><dd id="address">—</dd></div>
-                    <div class="detail-row"><dt>Country</dt><dd id="country">—</dd></div>
-                    <div class="detail-row"><dt>State</dt><dd id="state">—</dd></div>
-                    <div class="detail-row"><dt>ZIP code</dt><dd id="zip">—</dd></div>
-                  </dl>
-                </section>
-
-                <section class="academic-profile-section" aria-labelledby="academicHeading">
-                  <div class="profile-section-heading">
-                    <span class="profile-heading-icon"><i class="bi bi-mortarboard"></i></span>
-                    <div><h2 id="academicHeading">Academic information</h2><p>Current class and enrollment details</p></div>
-                  </div>
-                  <dl class="profile-details academic-details">
-                    <div class="detail-row"><dt>Class</dt><dd id="className">—</dd></div>
-                    <div class="detail-row"><dt>Division</dt><dd id="division">—</dd></div>
-                    <div class="detail-row"><dt>Batch</dt><dd id="batch">—</dd></div>
-                    <div class="detail-row">
-                      <dt>Subjects</dt>
-                      <dd><div class="subject-list" id="subjectList"><span class="empty-subjects">No subjects listed</span></div></dd>
+              <form id="studentEditForm" novalidate>
+                <div class="profile-page-content">
+                  <section aria-labelledby="personalHeading">
+                    <div class="profile-section-heading">
+                      <span class="profile-heading-icon"><i class="bi bi-person-vcard"></i></span>
+                      <div><h2 id="personalHeading">Personal information</h2><p>Contact and personal details</p></div>
                     </div>
-                  </dl>
-                </section>
-              </div>
+                    <dl class="profile-details">
+                      <div class="detail-row"><dt>Student ID</dt><dd id="studentId">—</dd></div>
+                      <div class="detail-row"><dt>First name</dt><dd id="firstName">—</dd></div>
+                      <div class="detail-row"><dt>Middle name</dt><dd id="middleName">—</dd></div>
+                      <div class="detail-row"><dt>Last name</dt><dd id="lastName">—</dd></div>
+                      <div class="detail-row"><dt>Email</dt><dd id="email">—</dd></div>
+                      <div class="detail-row"><dt>Phone</dt><dd id="phone">—</dd></div>
+                      <div class="detail-row"><dt>Guardian phone</dt><dd id="guardianPhone">—</dd></div>
+                      <div class="detail-row"><dt>Gender</dt><dd id="gender">—</dd></div>
+                      <div class="detail-row"><dt>Date of birth</dt><dd id="dob">—</dd></div>
+                      <div class="detail-row"><dt>Address</dt><dd id="address">—</dd></div>
+                      <div class="detail-row"><dt>Country</dt><dd id="country">—</dd></div>
+                      <div class="detail-row"><dt>State</dt><dd id="state">—</dd></div>
+                      <div class="detail-row"><dt>ZIP code</dt><dd id="zip">—</dd></div>
+                      <div class="detail-row"><dt>Status</dt><dd id="studentStatus">—</dd></div>
+                    </dl>
+                  </section>
+
+                  <section class="academic-profile-section" aria-labelledby="academicHeading">
+                    <div class="profile-section-heading">
+                      <span class="profile-heading-icon"><i class="bi bi-mortarboard"></i></span>
+                      <div><h2 id="academicHeading">Academic information</h2><p>Current class and enrollment details</p></div>
+                    </div>
+                    <dl class="profile-details academic-details">
+                      <div class="detail-row"><dt>Class</dt><dd id="className">—</dd></div>
+                      <div class="detail-row"><dt>Division</dt><dd id="division">—</dd></div>
+                      <div class="detail-row"><dt>Batch</dt><dd id="batch">—</dd></div>
+                      <div class="detail-row">
+                        <dt>Subjects</dt>
+                        <dd><div class="subject-list" id="subjectList"><span class="empty-subjects">No subjects listed</span></div></dd>
+                      </div>
+                    </dl>
+                  </section>
+                </div>
+              </form>
             </section>
           </div>
         </main>
       </div>
     </div>
 
+    <script src="./js/validators.js"></script>
     <script src="./js/api/studentApi.js"></script>
     <script src="./js/student-profile.js"></script>
   </body>

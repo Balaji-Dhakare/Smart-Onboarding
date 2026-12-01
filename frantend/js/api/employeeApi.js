@@ -100,9 +100,44 @@
     };
   }
 
+  async function updateEmployee(id, payload) {
+    const response = await fetch(
+      `${API_BASE_URL}/employees/${encodeURIComponent(id)}`,
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json; charset=UTF-8",
+        },
+        body: JSON.stringify(payload),
+      }
+    );
+
+    if (!response.ok) {
+      let errorMessage = `Employee update failed with status ${response.status}`;
+
+      try {
+        const errorData = await response.json();
+        if (errorData && errorData.detail) {
+          errorMessage = Array.isArray(errorData.detail)
+            ? errorData.detail.map((item) => item.msg).join(" | ")
+            : typeof errorData.detail === "string"
+              ? errorData.detail
+              : JSON.stringify(errorData.detail);
+        }
+      } catch (error) {
+        // Keep the HTTP status message when the response is not JSON.
+      }
+
+      throw new Error(errorMessage);
+    }
+
+    return response.json();
+  }
+
   window.employeeApi = {
     submitEmployeeAdmission,
     getEmployees,
     getEmployee,
+    updateEmployee,
   };
 })();

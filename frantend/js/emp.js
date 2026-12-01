@@ -6,6 +6,7 @@ const elements = {
   departmentFilter: document.getElementById("departmentFilter"),
   roleFilter: document.getElementById("roleFilter"),
   genderFilter: document.getElementById("genderFilter"),
+  statusFilter: document.getElementById("statusFilter"),
   resultCount: document.getElementById("resultCount"),
   total: document.getElementById("totalEmployees"),
 };
@@ -39,6 +40,7 @@ function matches(employee) {
   const department = String(getValue(employee, "department")).toLowerCase();
   const role = String(getValue(employee, "role")).toLowerCase();
   const gender = String(getValue(employee, "gender")).toLowerCase();
+  const status = String(getValue(employee, "status") || "Active").toLowerCase();
 
   const roleQuery = elements.roleFilter.value.trim().toLowerCase();
 
@@ -48,7 +50,9 @@ function matches(employee) {
       department === elements.departmentFilter.value.toLowerCase()) &&
     (!roleQuery || role.includes(roleQuery)) &&
     (!elements.genderFilter.value ||
-      gender === elements.genderFilter.value.toLowerCase())
+      gender === elements.genderFilter.value.toLowerCase()) &&
+    (!elements.statusFilter.value ||
+      status === elements.statusFilter.value.toLowerCase())
   );
 }
 
@@ -85,6 +89,10 @@ function render() {
               const gender = getValue(emp, "gender") || "-";
               const name = fullName(emp);
               const status = getValue(emp, "status") || "Active";
+              const statusClass =
+                String(status).trim().toLowerCase() === "inactive"
+                  ? " is-inactive"
+                  : "";
               const employeeDatabaseId = getValue(emp, "id");
 
               return `
@@ -102,7 +110,7 @@ function render() {
                   <td>${role}</td>
                   <td>${joiningDate}</td>
                   <td>
-                    <span class="status-badge">${status}</span>
+                    <span class="status-badge${statusClass}">${status}</span>
                   </td>
                   <td>
                     <button class="student-profile-button" type="button" data-profile-url="./employeeprofile.html?id=${encodeURIComponent(employeeDatabaseId)}">View profile</button>
@@ -141,6 +149,7 @@ document.getElementById("clearFilters").addEventListener("click", () => {
   elements.departmentFilter.value = "";
   elements.roleFilter.value = "";
   elements.genderFilter.value = "";
+  elements.statusFilter.value = "Active";
   render();
 });
 

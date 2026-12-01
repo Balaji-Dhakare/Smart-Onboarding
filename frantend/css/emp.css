@@ -294,6 +294,10 @@ body {
   font-size: 10px;
   padding: 6px 10px;
 }
+.status-badge.is-inactive {
+  background: #fee4e2;
+  color: #b42318;
+}
 .search-control {
   display: flex;
 }

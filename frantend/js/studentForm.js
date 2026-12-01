@@ -84,7 +84,7 @@ phone.addEventListener("blur", () => {
 });
 
 dob.addEventListener("blur", () => {
-    validateDOB(dob);
+    window.validators.validateStudentDOB(dob);
 });
 
 country.addEventListener("blur", () => {
@@ -133,68 +133,6 @@ subjectCheckboxes.forEach(checkbox => {
 dob.max = window.validators.getTodayDateString();
 
 
-
-
-
-// ======================================================
-// DOB VALIDATION
-// ======================================================
-
-function validateDOB() {
-
-  const value = dob.value;
-
-  if (value === "") {
-
-    showError(
-      dob,
-      "Date of birth is required."
-    );
-
-    return false;
-
-  }
-
-  const today = window.validators.getTodayDateString();
-  if (value > today) {
-
-    showError(
-      dob,
-      "Date of birth cannot be in the future."
-    );
-
-    return false;
-
-  }
-
-  const age = window.validators.calculateAge(value);
-
-  if (!Number.isFinite(age)) {
-    showError(dob, "Please enter a valid date of birth.");
-    return false;
-  }
-
-  if (age <= 5) {
-    showError(
-      dob,
-      "Student must be older than 5 years."
-    );
-    return false;
-  }
-
-  if (age >= 20) {
-    showError(
-      dob,
-      "Student must be younger than 20 years."
-    );
-    return false;
-  }
-
-  showSuccess(dob);
-
-  return true;
-
-}
 
 
 
@@ -276,17 +214,11 @@ function buildStudentPayload() {
 // ======================================================
 
 function validateSubjects() {
-
-  const selectedSubjects = Array.from(subjectCheckboxes).filter(checkbox => checkbox.checked);
-
-  if (selectedSubjects.length === 0) {
-    subjectError.style.display = "block";
-    return false;
-  }
-
-  subjectError.style.display = "none";
-  return true;
-
+  return window.validators.validateCheckboxGroup(
+    subjectCheckboxes,
+    subjectError,
+    "Please select at least one subject."
+  );
 }
 
 
@@ -328,7 +260,7 @@ form.addEventListener("submit", function (event) {
   // DOB
   // ====================================================
 
-  if (!validateDOB()) {
+  if (!window.validators.validateStudentDOB(dob)) {
     isValid = false;
   }
 

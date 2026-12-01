@@ -4,6 +4,10 @@
 .student-sidebar a:not(.student-sidebar-brand) {
   text-decoration: none;
 }
+.status-badge.is-inactive {
+  background: #fee4e2;
+  color: #b42318;
+}
 .student-profile-button {
   background: var(--dark);
   border: 1px solid var(--dark);

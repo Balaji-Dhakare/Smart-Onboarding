@@ -45,59 +45,72 @@
                   <h1 id="profileHeading">Employee Profile</h1>
                   <p class="profile-description">Personal and professional information</p>
                 </div>
-                <span class="read-only-label"><i class="bi bi-lock-fill"></i> View only</span>
+                <div class="profile-actions">
+                  <button class="profile-action-button" id="editProfileButton" type="button" disabled>
+                    <i class="bi bi-pencil-square" aria-hidden="true"></i> Edit
+                  </button>
+                  <div class="profile-edit-actions" id="profileEditActions" hidden>
+                    <button class="profile-action-button is-save" id="saveProfileButton" type="submit" form="employeeEditForm">Save</button>
+                    <button class="profile-action-button is-cancel" id="cancelEditButton" type="button">Cancel</button>
+                  </div>
+                </div>
               </div>
 
               <div class="profile-message" id="profileMessage" role="status" aria-live="polite">Loading employee profile...</div>
 
-              <div class="profile-page-content">
-                <section aria-labelledby="personalHeading">
-                  <div class="profile-section-heading">
-                    <span class="profile-heading-icon"><i class="bi bi-person-vcard"></i></span>
-                    <div><h2 id="personalHeading">Personal information</h2><p>Contact and employment details</p></div>
-                  </div>
-                  <dl class="profile-details">
-                    <div class="detail-row"><dt>First name</dt><dd id="firstName">—</dd></div>
-                    <div class="detail-row"><dt>Middle name</dt><dd id="middleName">—</dd></div>
-                    <div class="detail-row"><dt>Last name</dt><dd id="lastName">—</dd></div>
-                    <div class="detail-row"><dt>Email</dt><dd id="email">—</dd></div>
-                    <div class="detail-row"><dt>Phone</dt><dd id="phone">—</dd></div>
-                    <div class="detail-row"><dt>Employee ID</dt><dd id="employeeId">—</dd></div>
-                    <div class="detail-row"><dt>Gender</dt><dd id="gender">—</dd></div>
-                    <div class="detail-row"><dt>Date of birth</dt><dd id="dob">—</dd></div>
-                    <div class="detail-row"><dt>Address</dt><dd id="address">—</dd></div>
-                    <div class="detail-row"><dt>Country</dt><dd id="country">—</dd></div>
-                    <div class="detail-row"><dt>State</dt><dd id="state">—</dd></div>
-                    <div class="detail-row"><dt>ZIP code</dt><dd id="zip">—</dd></div>
-                  </dl>
-                </section>
-
-                <section class="academic-profile-section" aria-labelledby="professionalHeading">
-                  <div class="profile-section-heading">
-                    <span class="profile-heading-icon"><i class="bi bi-briefcase"></i></span>
-                    <div><h2 id="professionalHeading">Additional information</h2><p>Department and employment details</p></div>
-                  </div>
-                  <dl class="profile-details">
-                    <div class="detail-row"><dt>Department</dt><dd id="department">—</dd></div>
-                    <div class="detail-row"><dt>Role</dt><dd id="role">—</dd></div>
-                    <div class="detail-row"><dt>Joining date</dt><dd id="joiningDate">—</dd></div>
-                  </dl>
-                  <div id="employeeAcademicRows" hidden>
+              <form id="employeeEditForm" novalidate>
+                <div class="profile-page-content">
+                  <section aria-labelledby="personalHeading">
+                    <div class="profile-section-heading">
+                      <span class="profile-heading-icon"><i class="bi bi-person-vcard"></i></span>
+                      <div><h2 id="personalHeading">Personal information</h2><p>Contact and employment details</p></div>
+                    </div>
                     <dl class="profile-details">
-                      <div class="detail-row"><dt>Class</dt><dd id="academicClassName">—</dd></div>
-                      <div class="detail-row"><dt>Division</dt><dd id="academicDivision">—</dd></div>
-                      <div class="detail-row"><dt>Batch</dt><dd id="academicBatch">—</dd></div>
-                      <div class="detail-row"><dt>Subjects</dt><dd id="academicSubjects">—</dd></div>
+                      <div class="detail-row"><dt>Record ID</dt><dd id="recordId">—</dd></div>
+                      <div class="detail-row"><dt>First name</dt><dd id="firstName">—</dd></div>
+                      <div class="detail-row"><dt>Middle name</dt><dd id="middleName">—</dd></div>
+                      <div class="detail-row"><dt>Last name</dt><dd id="lastName">—</dd></div>
+                      <div class="detail-row"><dt>Email</dt><dd id="email">—</dd></div>
+                      <div class="detail-row"><dt>Phone</dt><dd id="phone">—</dd></div>
+                      <div class="detail-row"><dt>Employee ID</dt><dd id="employeeId">—</dd></div>
+                      <div class="detail-row"><dt>Gender</dt><dd id="gender">—</dd></div>
+                      <div class="detail-row"><dt>Date of birth</dt><dd id="dob">—</dd></div>
+                      <div class="detail-row"><dt>Address</dt><dd id="address">—</dd></div>
+                      <div class="detail-row"><dt>Country</dt><dd id="country">—</dd></div>
+                      <div class="detail-row"><dt>State</dt><dd id="state">—</dd></div>
+                      <div class="detail-row"><dt>ZIP code</dt><dd id="zip">—</dd></div>
+                      <div class="detail-row"><dt>Status</dt><dd id="employeeStatus">—</dd></div>
                     </dl>
-                  </div>
-                </section>
-              </div>
+                  </section>
+
+                  <section class="academic-profile-section" aria-labelledby="professionalHeading">
+                    <div class="profile-section-heading">
+                      <span class="profile-heading-icon"><i class="bi bi-briefcase"></i></span>
+                      <div><h2 id="professionalHeading">Additional information</h2><p>Department and employment details</p></div>
+                    </div>
+                    <dl class="profile-details">
+                      <div class="detail-row"><dt>Department</dt><dd id="department">—</dd></div>
+                      <div class="detail-row"><dt>Role</dt><dd id="role">—</dd></div>
+                      <div class="detail-row"><dt>Joining date</dt><dd id="joiningDate">—</dd></div>
+                    </dl>
+                    <div id="employeeAcademicRows" hidden>
+                      <dl class="profile-details">
+                        <div class="detail-row"><dt>Class</dt><dd id="academicClassName">—</dd></div>
+                        <div class="detail-row"><dt>Division</dt><dd id="academicDivision">—</dd></div>
+                        <div class="detail-row"><dt>Batch</dt><dd id="academicBatch">—</dd></div>
+                        <div class="detail-row"><dt>Subjects</dt><dd id="academicSubjects">—</dd></div>
+                      </dl>
+                    </div>
+                  </section>
+                </div>
+              </form>
             </section>
           </div>
         </main>
       </div>
     </div>
 
+    <script src="./js/validators.js"></script>
     <script src="./js/api/employeeApi.js"></script>
     <script src="./js/employee-profile.js"></script>
   </body>

@@ -6,6 +6,7 @@ const elements = {
   classFilter: document.getElementById("classFilter"),
   batchFilter: document.getElementById("batchFilter"),
   genderFilter: document.getElementById("genderFilter"),
+  statusFilter: document.getElementById("statusFilter"),
   resultCount: document.getElementById("resultCount"),
   total: document.getElementById("totalStudents"),
 };
@@ -47,6 +48,7 @@ function matches(student) {
     getValue(academics, "batch")
   );
   const gender = String(getValue(student, "gender"));
+  const status = String(getValue(student, "status") || "Active").toLowerCase();
 
   return (
     (!search || name.includes(search) || email.includes(search)) &&
@@ -56,7 +58,9 @@ function matches(student) {
     (!elements.batchFilter.value ||
       batch.toLowerCase() === elements.batchFilter.value.toLowerCase()) &&
     (!elements.genderFilter.value ||
-      gender.toLowerCase() === elements.genderFilter.value.toLowerCase())
+      gender.toLowerCase() === elements.genderFilter.value.toLowerCase()) &&
+    (!elements.statusFilter.value ||
+      status === elements.statusFilter.value.toLowerCase())
   );
 }
 
@@ -106,6 +110,10 @@ function render() {
 
               const status =
                 getValue(student, "status") || "Active";
+              const statusClass =
+                String(status).trim().toLowerCase() === "inactive"
+                  ? " is-inactive"
+                  : "";
 
               const studentId = getValue(student, "id");
 
@@ -123,7 +131,7 @@ function render() {
                   <td>${batch}</td>
                   <td>${gender}</td>
                   <td>
-                    <span class="status-badge">${status}</span>
+                    <span class="status-badge${statusClass}">${status}</span>
                   </td>
                   <td>
                     <button class="student-profile-button" type="button" data-profile-url="./studentprofile.html?id=${encodeURIComponent(studentId)}">View profile</button>
@@ -176,6 +184,7 @@ document.getElementById("clearFilters").addEventListener("click", () => {
   elements.classFilter.value = "";
   elements.batchFilter.value = "";
   elements.genderFilter.value = "";
+  elements.statusFilter.value = "Active";
   render();
 });
 

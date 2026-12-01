@@ -3,6 +3,8 @@
   const EMAIL_PATTERN = /^[A-Za-z][^\s@]*@[^\s@]+\.[^\s@]+$/;
   const PHONE_PATTERN = /^[6-9][0-9]{9}$/;
   const ZIP_PATTERN = /^[0-9]{6}$/;
+  const EMPLOYEE_ID_PATTERN = /^[A-Za-z0-9 .'-]{1,50}$/;
+  const EMPLOYEE_ROLE_PATTERN = /^[A-Za-z][A-Za-z0-9 .'-]{0,49}$/;
 
   function getTodayDateString() {
     const today = new Date();
@@ -28,6 +30,61 @@
     }
 
     return age;
+  }
+
+  function validateStudentDOB(input) {
+    const value = input.value;
+
+    if (!value) {
+      showError(input, "Date of birth is required.");
+      return false;
+    }
+
+    if (value > getTodayDateString()) {
+      showError(input, "Date of birth cannot be in the future.");
+      return false;
+    }
+
+    const age = calculateAge(value);
+    if (!Number.isFinite(age)) {
+      showError(input, "Please enter a valid date of birth.");
+      return false;
+    }
+    if (age <= 5) {
+      showError(input, "Student must be older than 5 years.");
+      return false;
+    }
+    if (age >= 20) {
+      showError(input, "Student must be younger than 20 years.");
+      return false;
+    }
+
+    showSuccess(input);
+    return true;
+  }
+
+  function validateEmployeeDOB(input) {
+    if (!validateRequired(input, "Date of birth")) {
+      return false;
+    }
+
+    if (input.value > getTodayDateString()) {
+      showError(input, "Date of birth cannot be in the future.");
+      return false;
+    }
+
+    const age = calculateAge(input.value);
+    if (!Number.isFinite(age)) {
+      showError(input, "Please enter a valid date of birth.");
+      return false;
+    }
+    if (age <= 18) {
+      showError(input, "Employee must be older than 18 years.");
+      return false;
+    }
+
+    showSuccess(input);
+    return true;
   }
 
   function showError(input, message) {
@@ -164,19 +221,76 @@
     return true;
   }
 
+  function validateCheckboxGroup(checkboxes, errorElement, message) {
+    const checkboxList = Array.from(checkboxes);
+    const isValid = checkboxList.some((checkbox) => checkbox.checked);
+
+    if (errorElement) {
+      errorElement.textContent = message;
+      errorElement.style.display = isValid ? "none" : "block";
+    }
+    if (checkboxList[0]) {
+      checkboxList[0].classList.toggle("is-invalid", !isValid);
+    }
+
+    return isValid;
+  }
+
+  function validateEmployeeId(input) {
+    return validatePattern(
+      input,
+      EMPLOYEE_ID_PATTERN,
+      "Employee ID",
+      "Please enter a valid Employee ID."
+    );
+  }
+
+  function validateEmployeeRole(input) {
+    return validatePattern(
+      input,
+      EMPLOYEE_ROLE_PATTERN,
+      "Role",
+      "Please enter a valid employee role."
+    );
+  }
+
+  function validateOptionalAddress(input) {
+    const value = input.value.trim();
+    if (!value) {
+      clearError(input);
+      return true;
+    }
+    if (!validateMinLength(input, 5, "Address")) {
+      return false;
+    }
+    if (value.length > 200) {
+      showError(input, "Address must be 200 characters or fewer.");
+      return false;
+    }
+
+    showSuccess(input);
+    return true;
+  }
+
   window.validators = {
     calculateAge,
     clearError,
     getTodayDateString,
     showError,
     showSuccess,
+    validateCheckboxGroup,
     validateEmail,
+    validateEmployeeDOB,
+    validateEmployeeId,
+    validateEmployeeRole,
     validateMinLength,
+    validateOptionalAddress,
     validateName,
     validatePattern,
     validatePhone,
     validateRequired,
     validateSelect,
+    validateStudentDOB,
     validateZip,
   };
 })();

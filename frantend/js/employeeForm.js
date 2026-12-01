@@ -29,10 +29,10 @@
   const zip = document.getElementById("zip");
 
   const teacherSelectionGroups = [
-    { inputs: classCheckboxes, error: classError },
-    { inputs: divisionCheckboxes, error: divisionError },
-    { inputs: batchCheckboxes, error: batchError },
-    { inputs: subjectCheckboxes, error: subjectError },
+    { inputs: classCheckboxes, error: classError, message: "Please select at least one class." },
+    { inputs: divisionCheckboxes, error: divisionError, message: "Please select at least one division." },
+    { inputs: batchCheckboxes, error: batchError, message: "Please select at least one batch." },
+    { inputs: subjectCheckboxes, error: subjectError, message: "Please select at least one subject." },
   ];
   let isSubmitting = false;
 
@@ -45,15 +45,8 @@
     });
   }
 
-  function validateSelectionGroup(inputs, error) {
-    const hasSelection = Array.from(inputs).some((input) => input.checked);
-
-    error.style.display = hasSelection ? "none" : "block";
-    inputs.forEach((input, index) => {
-      input.classList.toggle("is-invalid", !hasSelection && index === 0);
-    });
-
-    return hasSelection;
+  function validateSelectionGroup(inputs, error, message) {
+    return window.validators.validateCheckboxGroup(inputs, error, message);
   }
 
   function getSelectedValues(inputs) {
@@ -74,28 +67,7 @@
   }
 
   function validateEmployeeDOB() {
-    if (!window.validators.validateRequired(dob, "Date of birth")) {
-      return false;
-    }
-
-    if (dob.value > window.validators.getTodayDateString()) {
-      window.validators.showError(dob, "Date of birth cannot be in the future.");
-      return false;
-    }
-
-    const age = window.validators.calculateAge(dob.value);
-    if (!Number.isFinite(age)) {
-      window.validators.showError(dob, "Please enter a valid date of birth.");
-      return false;
-    }
-
-    if (age <= 18) {
-      window.validators.showError(dob, "Employee must be older than 18 years.");
-      return false;
-    }
-
-    window.validators.showSuccess(dob);
-    return true;
+    return window.validators.validateEmployeeDOB(dob);
   }
 
   function validateGender() {
@@ -108,42 +80,15 @@
   }
 
   function validateEmployeeId() {
-    return window.validators.validatePattern(
-      employeeId,
-      /^[A-Za-z0-9 .'-]{1,50}$/,
-      "Employee ID",
-      "Please enter a valid Employee ID."
-    );
+    return window.validators.validateEmployeeId(employeeId);
   }
 
   function validateRole() {
-    return window.validators.validatePattern(
-      role,
-      /^[A-Za-z][A-Za-z0-9 .'-]{0,49}$/,
-      "Role",
-      "Please enter a valid employee role."
-    );
+    return window.validators.validateEmployeeRole(role);
   }
 
   function validateAddress() {
-    const value = address.value.trim();
-
-    if (!value) {
-      window.validators.clearError(address);
-      return true;
-    }
-
-    if (!window.validators.validateMinLength(address, 5, "Address")) {
-      return false;
-    }
-
-    if (value.length > 200) {
-      window.validators.showError(address, "Address must be 200 characters or fewer.");
-      return false;
-    }
-
-    window.validators.showSuccess(address);
-    return true;
+    return window.validators.validateOptionalAddress(address);
   }
 
   function validateTeacherFields() {
@@ -155,7 +100,9 @@
     }
 
     return teacherSelectionGroups
-      .map(({ inputs, error }) => validateSelectionGroup(inputs, error))
+      .map(({ inputs, error, message }) =>
+        validateSelectionGroup(inputs, error, message)
+      )
       .every(Boolean);
   }
 
@@ -278,11 +225,11 @@
     window.validators.validateSelect(department, "Department");
   });
   department.addEventListener("change", updateTeacherFields);
-  teacherSelectionGroups.forEach(({ inputs, error }) => {
+  teacherSelectionGroups.forEach(({ inputs, error, message }) => {
     inputs.forEach((input) => {
       input.addEventListener("change", () => {
         if (department.value === "Teaching") {
-          validateSelectionGroup(inputs, error);
+          validateSelectionGroup(inputs, error, message);
         }
       });
     });
